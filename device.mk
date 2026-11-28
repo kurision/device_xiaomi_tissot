@@ -91,3 +91,6 @@ PRODUCT_PACKAGES += \
 
 # Inherit the proprietary files
 $(call inherit-product, vendor/xiaomi/tissot/tissot-vendor.mk)
+
+# The 6.18 port kernel: ramdisk firmware, staged by stage-kernel.sh
+-include device/xiaomi/tissot-kernel/kernel.mk

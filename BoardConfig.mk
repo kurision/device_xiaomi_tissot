@@ -19,6 +19,9 @@ TARGET_NO_RECOVERY := true
 # Kernel
 TARGET_KERNEL_CONFIG += vendor/tissot.config
 
+# The 6.18 port kernel, staged as a prebuilt by stage-kernel.sh
+-include device/xiaomi/tissot-kernel/BoardConfigKernel.mk
+
 # A/B
 AB_OTA_PARTITIONS += \
     boot \
