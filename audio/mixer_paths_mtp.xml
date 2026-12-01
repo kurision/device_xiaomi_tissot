@@ -1526,6 +1526,9 @@
         <ctl name="RX1 MIX1 INP1" value="RX1" />
         <ctl name="RX2 MIX1 INP1" value="RX2" />
         <ctl name="RX HPH Mode" value="HD2" />
+        <!-- tissot-audio: +4 dB digital gain (84 = 0 dB) -->
+        <ctl name="RX1 Digital Volume" value="88" />
+        <ctl name="RX2 Digital Volume" value="88" />
 	<!--
         <ctl name="COMP0 RX1" value="1" />
         <ctl name="COMP0 RX2" value="1" />
