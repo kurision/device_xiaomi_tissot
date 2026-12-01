@@ -12,3 +12,7 @@ vendor.camera.aux.packagelist=org.codeaurora.snapcam,com.android.camera,org.line
 
 # Hardware key
 qemu.hw.mainkeys=0
+
+# HWUI: the Adreno 506 driver rounds partial-update damage out to a 16 px
+# grid (frameworks/base patch hwui-round-partial-update-damage)
+ro.hwui.damage_align=16
