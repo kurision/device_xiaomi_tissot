@@ -31,6 +31,11 @@ PRODUCT_PACKAGES += \
     snapuserd_ramdisk \
     snapuserd.recovery
 
+# fastbootd (in recovery) flashes the logical partitions
+PRODUCT_PACKAGES += \
+    android.hardware.fastboot-service.example_recovery \
+    fastbootd
+
 # Screen density
 PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG := xxhdpi
