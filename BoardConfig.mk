@@ -52,6 +52,13 @@ BOARD_BUILD_SUPER_IMAGE_BY_DEFAULT := true
 
 BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
+
+# GApps are flashed afterwards (NikGApps, into /product). Logical images are
+# otherwise sized to their contents, so keep 1.5 GiB free in product and
+# don't share duplicate ext4 blocks (that makes the image read-only to
+# recovery and to flashed packages).
+BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1610612736
+BOARD_EXT4_SHARE_DUP_BLOCKS := false
 BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
 
