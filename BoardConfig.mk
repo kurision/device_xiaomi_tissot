@@ -25,7 +25,39 @@ TARGET_KERNEL_CONFIG += vendor/tissot.config
 # A/B
 AB_OTA_PARTITIONS += \
     boot \
-    system
+    product \
+    system \
+    system_ext \
+    vendor
+
+# Partitions: system, system_ext, product and vendor are logical partitions
+# in super (repartitioned: one block device, metadata on super itself, not
+# retrofit). system_a/system_b remain as 1 MiB stubs only for the
+# bootloader; vendor_a/vendor_b are gone. odm stays folded into vendor.
+BOARD_SUPER_PARTITION_SIZE := 6504316928 # 12703744 sectors, 6203 MiB
+BOARD_SUPER_PARTITION_GROUPS := xiaomi_dynamic_partitions
+# Virtual A/B keeps one real slot in super, so the group may take all of
+# super except the LP metadata (3 slots x 64 KiB, x2 copies, plus geometry
+# and the 4 KiB reserved area): leave 4 MiB.
+BOARD_XIAOMI_DYNAMIC_PARTITIONS_SIZE := 6500122624 # super - 4 MiB
+BOARD_XIAOMI_DYNAMIC_PARTITIONS_PARTITION_LIST := \
+    product \
+    system \
+    system_ext \
+    vendor
+
+# Build super.img (sparse) next to the other images, for the first flash
+# after repartitioning and for lpdump checks.
+BOARD_BUILD_SUPER_IMAGE_BY_DEFAULT := true
+
+BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
+
+TARGET_COPY_OUT_PRODUCT := product
+TARGET_COPY_OUT_SYSTEM_EXT := system_ext
+TARGET_COPY_OUT_VENDOR := vendor
 
 # Properties
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop

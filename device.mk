@@ -9,6 +9,28 @@ $(call inherit-product, device/xiaomi/msm8953-common/msm8953.mk)
 
 $(call inherit-product, $(SRC_TARGET_DIR)/product/product_launched_with_n_mr1.mk)
 
+# Dynamic partitions (launch-style super, not retrofit)
+PRODUCT_USE_DYNAMIC_PARTITIONS := true
+
+# Virtual A/B with compression. android_t_baseline is the VABC set that
+# does not pull in vendor_boot ramdisk modules (compression.mk installs
+# snapuserd.vendor_ramdisk); tissot has no vendor_boot, so the first-stage
+# copies are added below instead.
+$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/android_t_baseline.mk)
+PRODUCT_VIRTUAL_AB_COMPRESSION_METHOD := lz4
+# The 64 KiB compression factor from android_t_baseline needs COW v3;
+# shipping API 25 would otherwise default to v2 (core/product_config.mk).
+PRODUCT_VIRTUAL_AB_COW_VERSION := 3
+
+# First stage runs from the recovery-as-boot ramdisk: ramdisk modules land
+# in recovery/root/first_stage_ramdisk (soong android/paths.go), where init
+# finds /system/bin/snapuserd after switching root. snapuserd.recovery is
+# for recovery mode (sideload or merge from recovery).
+PRODUCT_PACKAGES += \
+    e2fsck_ramdisk \
+    snapuserd_ramdisk \
+    snapuserd.recovery
+
 # Screen density
 PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG := xxhdpi
