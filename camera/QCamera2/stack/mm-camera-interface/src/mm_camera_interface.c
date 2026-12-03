@@ -1775,6 +1775,119 @@ void sort_camera_info(int num_cam)
 }
 
 /*===========================================================================
+ * FUNCTION   : count_probed_sensors
+ *
+ * DESCRIPTION: count the sensor subdevs registered on the msm_config media
+ *              device. The kernel registers them there synchronously when
+ *              the daemon probes a sensor.
+ *
+ * RETURN     : number of probed sensors
+ *==========================================================================*/
+static int8_t count_probed_sensors()
+{
+    int num_media_devices = 0;
+    int8_t num_sensors = 0;
+
+    while (1) {
+        struct media_device_info mdev_info;
+        uint32_t num_entities = 1U;
+        char dev_name[32];
+        int dev_fd;
+
+        snprintf(dev_name, sizeof(dev_name), "/dev/media%d", num_media_devices++);
+        dev_fd = open(dev_name, O_RDWR | O_NONBLOCK);
+        if (dev_fd < 0)
+            break;
+        memset(&mdev_info, 0, sizeof(mdev_info));
+        if (ioctl(dev_fd, MEDIA_IOC_DEVICE_INFO, &mdev_info) < 0 ||
+            strncmp(mdev_info.model, MSM_CONFIGURATION_NAME,
+                sizeof(mdev_info.model)) != 0) {
+            close(dev_fd);
+            continue;
+        }
+        while (1) {
+            struct media_entity_desc entity;
+            memset(&entity, 0, sizeof(entity));
+            entity.id = num_entities++;
+            if (ioctl(dev_fd, MEDIA_IOC_ENUM_ENTITIES, &entity) < 0)
+                break;
+            if (entity.type == MEDIA_ENT_T_V4L2_SUBDEV &&
+                entity.group_id == MSM_CAMERA_SUBDEV_SENSOR)
+                num_sensors++;
+        }
+        close(dev_fd);
+        break;
+    }
+    return num_sensors;
+}
+
+/*===========================================================================
+ * FUNCTION   : enum_camera_video_nodes
+ *
+ * DESCRIPTION: find the per-sensor msm_camera media devices and record their
+ *              video node names in g_cam_ctrl.
+ *
+ * RETURN     : number of cameras found
+ *==========================================================================*/
+static int8_t enum_camera_video_nodes()
+{
+    int num_media_devices = 0;
+    int8_t num_cameras = 0;
+
+    while (1) {
+        struct media_device_info mdev_info;
+        uint32_t num_entities = 1U;
+        char dev_name[32];
+        int dev_fd;
+
+        snprintf(dev_name, sizeof(dev_name), "/dev/media%d", num_media_devices);
+        dev_fd = open(dev_name, O_RDWR | O_NONBLOCK);
+        if (dev_fd < 0) {
+            LOGD("Done discovering media devices: %s\n", strerror(errno));
+            break;
+        }
+        num_media_devices++;
+        memset(&mdev_info, 0, sizeof(mdev_info));
+        if (ioctl(dev_fd, MEDIA_IOC_DEVICE_INFO, &mdev_info) < 0) {
+            LOGE("Error: ioctl media_dev failed: %s\n", strerror(errno));
+            close(dev_fd);
+            num_cameras = 0;
+            break;
+        }
+
+        if (strncmp(mdev_info.model, MSM_CAMERA_NAME, sizeof(mdev_info.model)) != 0) {
+            close(dev_fd);
+            continue;
+        }
+
+        while (1) {
+            struct media_entity_desc entity;
+            memset(&entity, 0, sizeof(entity));
+            entity.id = num_entities++;
+            if (ioctl(dev_fd, MEDIA_IOC_ENUM_ENTITIES, &entity) < 0) {
+                LOGD("Done enumerating media entities\n");
+                break;
+            }
+            if (entity.type == MEDIA_ENT_T_DEVNODE_V4L &&
+                entity.group_id == QCAMERA_VNODE_GROUP_ID) {
+                strlcpy(g_cam_ctrl.video_dev_name[num_cameras],
+                     entity.name, sizeof(entity.name));
+                LOGE("dev_info[id=%d,name='%s']\n",
+                    (int)num_cameras, g_cam_ctrl.video_dev_name[num_cameras]);
+                num_cameras++;
+                break;
+            }
+        }
+        close(dev_fd);
+        if (num_cameras >= MM_CAMERA_MAX_NUM_SENSORS) {
+            LOGW("Maximum number of camera reached %d", num_cameras);
+            break;
+        }
+    }
+    return num_cameras;
+}
+
+/*===========================================================================
  * FUNCTION   : get_num_of_cameras
  *
  * DESCRIPTION: get number of cameras
@@ -1890,60 +2003,23 @@ uint8_t get_num_of_cameras()
     close(sd_fd);
     dev_fd = -1;
 
-
-    num_media_devices = 0;
-    while (1) {
-        uint32_t num_entities = 1U;
-        char dev_name[32];
-
-        snprintf(dev_name, sizeof(dev_name), "/dev/media%d", num_media_devices);
-        dev_fd = open(dev_name, O_RDWR | O_NONBLOCK);
-        if (dev_fd < 0) {
-            LOGD("Done discovering media devices: %s\n", strerror(errno));
+    /* PROBE_DONE wakes us as soon as the kernel has registered the sensors,
+     * but ueventd creates their /dev/mediaN nodes later, and the scan stops
+     * at the first missing node. Rescan until every probed sensor has a
+     * node, for at most 2 s. */
+    int8_t num_sensors = count_probed_sensors();
+    for (i = 0; ; i++) {
+        num_cameras = enum_camera_video_nodes();
+        if (num_cameras >= num_sensors || i >= 200)
             break;
-        }
-        num_media_devices++;
-        memset(&mdev_info, 0, sizeof(mdev_info));
-        rc = ioctl(dev_fd, MEDIA_IOC_DEVICE_INFO, &mdev_info);
-        if (rc < 0) {
-            LOGE("Error: ioctl media_dev failed: %s\n", strerror(errno));
-            close(dev_fd);
-            dev_fd = -1;
-            num_cameras = 0;
-            break;
-        }
-
-        if(strncmp(mdev_info.model, MSM_CAMERA_NAME, sizeof(mdev_info.model)) != 0) {
-            close(dev_fd);
-            dev_fd = -1;
-            continue;
-        }
-
-        while (1) {
-            struct media_entity_desc entity;
-            memset(&entity, 0, sizeof(entity));
-            entity.id = num_entities++;
-            rc = ioctl(dev_fd, MEDIA_IOC_ENUM_ENTITIES, &entity);
-            if (rc < 0) {
-                LOGD("Done enumerating media entities\n");
-                rc = 0;
-                break;
-            }
-            if(entity.type == MEDIA_ENT_T_DEVNODE_V4L && entity.group_id == QCAMERA_VNODE_GROUP_ID) {
-                strlcpy(g_cam_ctrl.video_dev_name[num_cameras],
-                     entity.name, sizeof(entity.name));
-                LOGE("dev_info[id=%d,name='%s']\n",
-                    (int)num_cameras, g_cam_ctrl.video_dev_name[num_cameras]);
-                num_cameras++;
-                break;
-            }
-        }
-        close(dev_fd);
-        dev_fd = -1;
-        if (num_cameras >= MM_CAMERA_MAX_NUM_SENSORS) {
-            LOGW("Maximum number of camera reached %d", num_cameras);
-            break;
-        }
+        usleep(10000);
+    }
+    if (num_cameras < num_sensors) {
+        LOGE("only %d of %d probed sensors have a media node",
+            num_cameras, num_sensors);
+    } else if (i > 0) {
+        LOGI("media nodes for %d sensors appeared after %d ms",
+            num_sensors, i * 10);
     }
     g_cam_ctrl.num_cam = num_cameras;
 
