@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- The 2x telephoto (ov13880) is camera ID 2, after the main back (0) and
+         the front (1) cameras; Aperture treats only IDs 0 and 1 as main. -->
+    <bool name="config_enableAuxCameras">true</bool>
+</resources>

@@ -8,7 +8,7 @@ vendor.audio.platform_info_xml.path=/vendor/etc/audio_platform_info.xml
 vendor.audio.mixer_xml.path=/vendor/etc/mixer_paths_mtp.xml
 
 # Camera
-vendor.camera.aux.packagelist=org.codeaurora.snapcam,com.android.camera,org.lineageos.snap
+vendor.camera.aux.packagelist=org.codeaurora.snapcam,com.android.camera,org.lineageos.snap,org.lineageos.aperture
 
 # Hardware key
 qemu.hw.mainkeys=0
