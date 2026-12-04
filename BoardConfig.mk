@@ -10,8 +10,8 @@ include device/xiaomi/msm8953-common/BoardConfigCommon.mk
 # mac80211 requires the AP interface to be down when changing its MAC address.
 WIFI_AVOID_IFACE_RESET_MAC_CHANGE :=
 
-# wcn36xx permits one station and one AP on the same channel.
-WIFI_HAL_INTERFACE_COMBINATIONS := {{{STA}, 1}, {{AP}, 1}}
+# wcn36xx cannot run a station and hotspot on different channels.
+WIFI_HAL_INTERFACE_COMBINATIONS := {{{STA, AP}, 1}}
 
 DEVICE_PATH := device/xiaomi/tissot
 
