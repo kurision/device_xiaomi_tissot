@@ -7,6 +7,12 @@
 # Inherit from common msm8953-common
 include device/xiaomi/msm8953-common/BoardConfigCommon.mk
 
+# mac80211 requires the AP interface to be down when changing its MAC address.
+WIFI_AVOID_IFACE_RESET_MAC_CHANGE :=
+
+# wcn36xx permits one station and one AP on the same channel.
+WIFI_HAL_INTERFACE_COMBINATIONS := {{{STA}, 1}, {{AP}, 1}}
+
 DEVICE_PATH := device/xiaomi/tissot
 
 # Display
@@ -53,11 +59,14 @@ BOARD_BUILD_SUPER_IMAGE_BY_DEFAULT := true
 BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
 
-# GApps are flashed afterwards (NikGApps, into /product). Logical images are
-# otherwise sized to their contents, so keep 1.5 GiB free in product and
-# don't share duplicate ext4 blocks (that makes the image read-only to
-# recovery and to flashed packages).
+# Leave room in the logical images for GApps flashed afterwards, with
+# LineageOS's common sizes (90 MiB in system and system_ext, where
+# MindTheGapps puts its framework apps and addon.d). Product keeps the
+# 1.5 GiB this device has used so far, above the common 1.1 GiB for
+# Virtual A/B. Don't share duplicate ext4 blocks: that makes the image
+# read-only to recovery and to flashed packages.
 BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1610612736
+include vendor/lineage/config/BoardConfigReservedSize.mk
 BOARD_EXT4_SHARE_DUP_BLOCKS := false
 BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
