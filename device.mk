@@ -13,7 +13,11 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/product_launched_with_n_mr1.mk
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
 # Lineage backuptool needs writable postinstall snapshots for addon.d.
+# Android 17's snapuserd only supports userspace snapshots, so keep
+# launch.mk for e2fsck_ramdisk and add the userspace snapshot features
+# (the kernel has CONFIG_DM_USER).
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/vabc_features.mk)
 
 # Keep snapuserd available for existing compressed snapshots during migration.
 PRODUCT_PACKAGES += \
