@@ -78,6 +78,9 @@ TARGET_COPY_OUT_VENDOR := vendor
 # Properties
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 
+# Thermal HAL policy
+BOARD_VENDOR_SEPOLICY_DIRS += hardware/linaro/libpm/sepolicy/thermal
+
 # Recovery
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.qcom
 

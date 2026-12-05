@@ -1,0 +1,125 @@
+{
+    "Sensors": [
+        {
+            "Name": "tsens_tz_sensor9",
+            "Type": "CPU",
+            "Throttling": [
+                {
+                    "Type": "Hot",
+                    "Moderate": 80,
+                    "Severe": 88,
+                    "Shutdown": 100
+                }
+            ]
+        },
+        {
+            "Name": "tsens_tz_sensor10",
+            "Type": "CPU",
+            "Throttling": [
+                {
+                    "Type": "Hot",
+                    "Moderate": 80,
+                    "Severe": 88,
+                    "Shutdown": 100
+                }
+            ]
+        },
+        {
+            "Name": "tsens_tz_sensor11",
+            "Type": "CPU",
+            "Throttling": [
+                {
+                    "Type": "Hot",
+                    "Moderate": 80,
+                    "Severe": 88,
+                    "Shutdown": 100
+                }
+            ]
+        },
+        {
+            "Name": "tsens_tz_sensor12",
+            "Type": "CPU",
+            "Throttling": [
+                {
+                    "Type": "Hot",
+                    "Moderate": 80,
+                    "Severe": 88,
+                    "Shutdown": 100
+                }
+            ]
+        },
+        {
+            "Name": "tsens_tz_sensor4",
+            "Type": "CPU",
+            "Throttling": [
+                {
+                    "Type": "Hot",
+                    "Moderate": 80,
+                    "Severe": 88,
+                    "Shutdown": 100
+                }
+            ]
+        },
+        {
+            "Name": "tsens_tz_sensor5",
+            "Type": "CPU",
+            "Throttling": [
+                {
+                    "Type": "Hot",
+                    "Moderate": 80,
+                    "Severe": 88,
+                    "Shutdown": 100
+                }
+            ]
+        },
+        {
+            "Name": "tsens_tz_sensor6",
+            "Type": "CPU",
+            "Throttling": [
+                {
+                    "Type": "Hot",
+                    "Moderate": 80,
+                    "Severe": 88,
+                    "Shutdown": 100
+                }
+            ]
+        },
+        {
+            "Name": "tsens_tz_sensor7",
+            "Type": "CPU",
+            "Throttling": [
+                {
+                    "Type": "Hot",
+                    "Moderate": 80,
+                    "Severe": 88,
+                    "Shutdown": 100
+                }
+            ]
+        },
+        {
+            "Name": "tsens_tz_sensor15",
+            "Type": "GPU",
+            "Throttling": [
+                {
+                    "Type": "Hot",
+                    "Moderate": 70,
+                    "Shutdown": 90
+                }
+            ]
+        },
+        {
+            "Name": "battery",
+            "Type": "BATTERY"
+        }
+    ],
+    "CoolingDevices": [
+        {
+            "Name": "cpufreq-cpu0",
+            "Type": "CPU"
+        },
+        {
+            "Name": "devfreq-1c00000.gpu",
+            "Type": "GPU"
+        }
+    ]
+}

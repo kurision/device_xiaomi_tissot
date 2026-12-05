@@ -108,6 +108,11 @@ PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
     hardware/xiaomi
 
+# Thermal
+PRODUCT_PACKAGES += android.hardware.thermal-service.linaro-generic
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/thermal/thermal.json:$(TARGET_COPY_OUT_VENDOR)/etc/thermal.json
+
 # Touch HAL
 PRODUCT_PACKAGES += \
     vendor.lineage.touch-service.xiaomi
