@@ -116,5 +116,11 @@ PRODUCT_PACKAGES += \
 # Inherit the proprietary files
 $(call inherit-product, vendor/xiaomi/tissot/tissot-vendor.mk)
 
-# The 6.18 port kernel: ramdisk firmware, staged by stage-kernel.sh
--include device/xiaomi/tissot-kernel/kernel.mk
+# Keep Venus available at early boot. ADSP and WCNSS use the modem partition.
+PRODUCT_COPY_FILES += \
+    vendor/xiaomi/tissot/proprietary/firmware/venus.b00:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/venus.b00 \
+    vendor/xiaomi/tissot/proprietary/firmware/venus.b01:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/venus.b01 \
+    vendor/xiaomi/tissot/proprietary/firmware/venus.b02:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/venus.b02 \
+    vendor/xiaomi/tissot/proprietary/firmware/venus.b03:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/venus.b03 \
+    vendor/xiaomi/tissot/proprietary/firmware/venus.b04:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/venus.b04 \
+    vendor/xiaomi/tissot/proprietary/firmware/venus.mdt:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/venus.mdt
